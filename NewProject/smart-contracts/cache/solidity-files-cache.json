@@ -1,0 +1,113 @@
+{
+  "_format": "hh-sol-cache-2",
+  "files": {
+    "C:\\Users\\samee\\Downloads\\f125-main\\f125-main\\NewProject\\smart-contracts\\contracts\\UserRegistry.sol": {
+      "lastModificationDate": 1761858897265,
+      "contentHash": "9f5d8ff1c56a694415ec1bf5c41a4d3d",
+      "sourceName": "contracts/UserRegistry.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.24"
+      ],
+      "artifacts": [
+        "UserRegistry"
+      ]
+    },
+    "C:\\Users\\samee\\Downloads\\f125-main\\f125-main\\NewProject\\smart-contracts\\contracts\\SecurityAuditor.sol": {
+      "lastModificationDate": 1761864660243,
+      "contentHash": "ec40e8ebbb4195a20d178733e243fa04",
+      "sourceName": "contracts/SecurityAuditor.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.24"
+      ],
+      "artifacts": [
+        "SecurityAuditor"
+      ]
+    },
+    "C:\\Users\\samee\\Downloads\\f125-main\\f125-main\\NewProject\\smart-contracts\\contracts\\VulnerableUserRegistry.sol": {
+      "lastModificationDate": 1761864678762,
+      "contentHash": "c74fca586ce0ab8f8cdfe84bb60af283",
+      "sourceName": "contracts/VulnerableUserRegistry.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.24"
+      ],
+      "artifacts": [
+        "VulnerableUserRegistry"
+      ]
+    }
+  }
+}

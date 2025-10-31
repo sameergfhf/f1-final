@@ -1,0 +1,7 @@
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Allow: /
+Crawl-delay: 0
+
+# Sitemap location (add your sitemap URL when you create one)
+# Sitemap: https://your-domain.com/sitemap.xml

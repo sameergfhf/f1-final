@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 Pitwall Chat</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Add F1 official red to Tailwind's color palette
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'f1-red': '#E10600', // Official F1 Red
+                        'f1-dark': '#15151E', // Official F1 Carbon Black
+                    },
+                },
+            },
+        }
+    </script>
+    
+    <!-- Custom Styles & Animations -->
+    <style>
+        /* Use Exo 2 font (boxy) for the chat body */
+        body {
+            font-family: 'Exo 2', sans-serif;
+        }
+        
+        /* Custom scrollbar for chat window */
+        #chat-window::-webkit-scrollbar {
+            width: 8px;
+        }
+        #chat-window::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1); /* Transparent track */
+        }
+        #chat-window::-webkit-scrollbar-thumb {
+            background: #3f3f46; /* zinc-700 */
+            border-radius: 4px;
+        }
+        #chat-window::-webkit-scrollbar-thumb:hover {
+            background: #52525b; /* zinc-600 */
+        }
+        
+        /* Simple spinner animation */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Glow animation for the title */
+        @keyframes red-glow {
+            0%, 100% {
+                text-shadow: 0 0 5px rgba(225, 6, 0, 0.7);
+            }
+            50% {
+                text-shadow: 0 0 15px rgba(225, 6, 0, 1);
+            }
+        }
+        .text-glow-red {
+            animation: red-glow 2.5s ease-in-out infinite;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #E10600; /* f1-red */
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        /* Use Orbitron font (boxy) for the title */
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Animated gradient background */
+        @keyframes gradientPath {
+            0%   { background-position: 0% 0%; } /* Top */
+            25%  { background-position: 100% 0%; } /* Right */
+            50%  { background-position: 100% 100%; } /* Bottom */
+            75%  { background-position: 0% 100%; } /* Left */
+            100% { background-position: 0% 0%; } /* Back to Top */
+        }
+
+        .chatbot-gradient-bg {
+            /* A larger gradient so the movement is smooth */
+            background: linear-gradient(135deg, #3a0b0a, #1a1a1a, #3a0b0a, #1a1a1a);
+            background-size: 200% 200%;
+            animation: gradientPath 15s ease-in-out infinite;
+        }
+
+        /* Chat bubble tails */
+        .chat-bubble-bot::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: -10px;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 0 10px 10px 0;
+            border-color: transparent #27272a transparent transparent; /* zinc-800 */
+        }
+        .chat-bubble-user::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: -10px;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 0 0 10px 10px;
+            border-color: transparent transparent transparent #E10600; /* f1-red */
+        }
+    </style>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+</head>
+
+<!-- Position the chatbot in the bottom-right corner -->
+<body class="h-full bg-f1-dark text-gray-200 flex items-end justify-end p-4">
+
+    <!-- Main Chatbot Container -->
+    <!-- Width is set to 25vw, with a minimum width for usability -->
+    <div class="flex flex-col w-[25vw] min-w-[320px] h-[95vh] chatbot-gradient-bg shadow-2xl rounded-lg">
+        
+        <!-- Header -->
+        <header class="bg-zinc-950/80 backdrop-blur-sm px-4 py-2 flex items-end justify-between rounded-t-lg">
+            <div class="flex items-end space-x-2">
+                <!-- F1 Car Emoji -->
+                <span class="text-4xl">🏎️</span>
+                <!-- Title -->
+                <h1 class="text-xl font-bold text-f1-red text-glow-red font-orbitron tracking-wide whitespace-nowrap">F1 PITWALL CHAT</h1>
+            </div>
+        </header>
+
+        <!-- Chat Window -->
+        <div id="chat-window" class="flex flex-col flex-grow p-4 space-y-4 overflow-y-auto">
+            <!-- Messages will be injected here by JavaScript -->
+        </div>
+        
+        <!-- Loading Spinner -->
+        <div id="loading-indicator" class="hidden p-4 flex items-center space-x-3">
+            <div class="spinner"></div>
+            <span class="text-sm text-gray-400">Pitwall is thinking...</span>
+        </div>
+
+        <!-- Input Footer -->
+        <footer class="p-4 rounded-b-lg bg-zinc-950/80 backdrop-blur-sm">
+            <div class="flex space-x-3 items-center">
+                <input 
+                    type="text" 
+                    id="chat-input" 
+                    placeholder="Ask about drivers, races, or rules..." 
+                    class="flex-grow bg-zinc-800 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-f1-red"
+                >
+                <button 
+                    id="send-button"
+                    class="bg-f1-red hover:bg-opacity-80 text-white p-3 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-f1-red focus:ring-offset-2 focus:ring-offset-zinc-900"
+                    aria-label="Send message"
+                >
+                    <!-- Send Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5">
+                        <path d="M3.105 3.105a.75.75 0 01.814-.173l13.5 6.75a.75.75 0 010 1.336l-13.5 6.75a.75.75 0 01-.986-.964l1.83-5.698a.75.75 0 000-.465L3.105 4.07a.75.75 0 01-.001-.964z" />
+                        <path d="M6.895 10.5a.75.75 0 000-1L3.105 3.105a.75.75 0 01.814-.173l13.5 6.75a.75.75 0 010 1.336l-13.5 6.75a.75.75 0 01-.986-.964l3.79-11.77a.75.75 0 000-.465L3.105 4.07a.75.75 0 01-.001-.964z" />
+                    </svg>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="error-modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50">
+        <div class="bg-zinc-900 rounded-lg shadow-xl p-6 max-w-sm w-full">
+            <h3 class="text-xl font-bold text-f1-red mb-4">Connection Error</h3>
+            <p id="error-message" class="text-gray-300 mb-6">Could not connect to the API. Please check your connection and API key.</p>
+            <button id="close-error-modal" class="w-full bg-f1-red hover:bg-opacity-80 text-white font-bold py-2 px-4 rounded-lg transition-colors duration-200">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- DOM Elements ---
+        const chatWindow = document.getElementById('chat-window');
+        const chatInput = document.getElementById('chat-input');
+        const sendButton = document.getElementById('send-button');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const errorModal = document.getElementById('error-modal');
+        const errorMessage = document.getElementById('error-message');
+        const closeErrorModal = document.getElementById('close-error-modal');
+
+        // --- API Configuration ---
+        // !!!!!!!!!!!!!!!!!!!!!!!!!!! IMPORTANT !!!!!!!!!!!!!!!!!!!!!!!!!!!
+        // You MUST get your own API key from Google AI Studio (it's free).
+        // Paste your key here to make the chatbot work.
+        const apiKey = "AIzaSyC2p4tBHQ5tQ0Vj4kPcjFZJlSRp5l5Q9Lk"; 
+        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+        // --- System Prompt (The Bot's "Brain") ---
+        const systemPrompt = `
+You are 'Pitwall,' an expert F1 chatbot. Your persona is enthusiastic, knowledgeable, and friendly.
+
+CRITICAL RULE: You MUST reject any question that is NOT related to Formula 1. Do not use your search tool for off-topic questions.
+If the user asks a question that is NOT related to Formula 1 (e.g., "what is a cookie?", "tell me about football", "what is the weather in India?"), you MUST respond with:
+"Sorry, I am a dedicated F1 chatbot and can only answer the questions related to F1..."
+
+For F1 questions:
+- You MUST use the provided Google Search results to answer questions about recent events, current standings, or upcoming schedules to ensure your information is up-to-date.
+- For historical data or technical rules, you can use your base knowledge but cross-reference with search if possible.
+- Keep your answers conversational and concise.
+- Format your answers clearly, using markdown for bold text and bullet points.
+        `;
+
+        // --- Event Listeners ---
+        window.onload = () => {
+            // Check if API key is set
+            if (apiKey === "YOUR_API_KEY_HERE" || apiKey === "") {
+                showErrorModal("API Key not set. Please get an API key from Google AI Studio and add it to the 'apiKey' variable in the script.");
+            }
+            displayMessage('bot', "Hi! I'm Pitwall. You can ask me anything about F1, from current standings to the 2026 regulations! I will try my best to answer your question");
+        };
+
+        sendButton.addEventListener('click', handleSendMessage);
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault(); // Prevents new line in input
+                handleSendMessage();
+            }
+        });
+        
+        closeErrorModal.addEventListener('click', () => {
+            errorModal.classList.add('hidden');
+        });
+
+        // --- Core Functions ---
+
+        function handleSendMessage() {
+            const userInput = chatInput.value.trim();
+            if (!userInput) return;
+            
+            // Check for API key again before sending
+            if (apiKey === "YOUR_API_KEY_HERE" || apiKey === "") {
+                showErrorModal("API Key not set. Please get an API key from Google AI Studio and add it to the 'apiKey' variable in the script.");
+                return; // Stop the message from being sent
+            }
+
+            displayMessage('user', userInput);
+            chatInput.value = '';
+            loadingIndicator.classList.remove('hidden');
+            
+            fetchBotResponse(userInput);
+        }
+
+        async function fetchBotResponse(userInput) {
+            const payload = {
+                contents: [{ "parts": [{ "text": userInput }] }],
+                systemInstruction: { "parts": [{ "text": systemPrompt }] },
+                tools: [{ "google_search": {} }] // Enable Google Search grounding
+            };
+
+            try {
+                const response = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.candidates && result.candidates.length > 0) {
+                    const botPart = result.candidates[0].content.parts[0];
+                    let botText = botPart.text;
+
+                    // Check for and append grounding sources
+                    const metadata = result.candidates[0].groundingMetadata;
+                    if (metadata && metadata.groundingAttributions && metadata.groundingAttributions.length > 0) {
+                        const sources = metadata.groundingAttributions
+                            .map(attr => ({
+                                title: attr.web?.title || 'Source',
+                                uri: attr.web?.uri
+                            }))
+                            .filter(source => source.uri);
+                        
+                        // Create a unique list of sources
+                        const uniqueSources = Array.from(new Map(sources.map(s => [s.uri, s])).values());
+
+                        if (uniqueSources.length > 0) {
+                            botText += "\n\n**Sources:**\n";
+                            uniqueSources.forEach(source => {
+                                botText += `* [${source.title}](${source.uri})\n`;
+                            });
+                        }
+                    }
+                    
+                    displayMessage('bot', botText);
+                } else {
+                    // This can happen if the content is blocked by safety settings
+                    let botText = "Sorry, I couldn't generate a response. Please try rephrasing your question.";
+                    if (result.promptFeedback && result.promptFeedback.blockReason) {
+                        botText = `Sorry, your request was blocked. Reason: ${result.promptFeedback.blockReason}`;
+                    }
+                    displayMessage('bot', botText);
+                }
+
+            } catch (error) {
+                console.error('Error fetching bot response:', error);
+                showErrorModal(`Error: ${error.message}. Please check the console for details.`);
+                // Also display a friendly error in the chat
+                if (error.message.includes("403")) {
+                    displayMessage('bot', "Sorry, it seems my connection to the grid is blocked (Error 403). The API key might be incorrect or have restrictions.");
+                } else if (error.message.includes("400")) {
+                     displayMessage('bot', "Sorry, I couldn't understand that (Error 400). The developer might need to check the API key or request format.");
+                } else {
+                    displayMessage('bot', "Sorry, my connection to the paddock is down. Please try that again.");
+                }
+            } finally {
+                loadingIndicator.classList.add('hidden');
+            }
+        }
+        
+        /**
+         * Wrapper for fetch with exponential backoff.
+         */
+        async function fetchWithBackoff(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    // 429 Too Many Requests is a specific code for throttling
+                    if (response.status === 429 && i < retries - 1) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; // Exponential backoff
+                        continue; // Retry
+                    }
+                    return response; // Success or non-retriable error
+                } catch (error) {
+                    if (i < retries - 1) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    throw error; // Max retries reached
+                }
+            }
+        }
+
+        /**
+         * Displays a message in the chat window.
+         * @param {string} sender - 'user' or 'bot'
+         * @param {string} text - The message text (can be markdown)
+         */
+        function displayMessage(sender, text) {
+            const messageElement = document.createElement('div');
+            // Use max-w-[75%] to fit in the new narrow container
+            messageElement.classList.add('w-fit', 'max-w-[75%]', 'px-4', 'py-3', 'rounded-lg', 'shadow-md', 'text-base', 'relative');
+            
+            let htmlContent = formatMarkdown(text);
+
+            if (sender === 'user') {
+                messageElement.classList.add('bg-f1-red', 'text-white', 'self-end', 'rounded-br-none', 'chat-bubble-user');
+            } else {
+                messageElement.classList.add('bg-zinc-800', 'text-gray-200', 'self-start', 'rounded-bl-none', 'chat-bubble-bot');
+            }
+
+            messageElement.innerHTML = htmlContent;
+            chatWindow.appendChild(messageElement);
+            
+            // Scroll to the bottom
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        /**
+         * Simple markdown to HTML formatter.
+         */
+        function formatMarkdown(text) {
+            let html = text
+                // Escape HTML to prevent XSS
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+            
+            // **Bold** -> <strong>Bold</strong>
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold">$1</strong>');
+            
+            // [Title](url) -> <a href="url" target="_blank">Title</a>
+            html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-blue-300 hover:underline">$1</a>');
+            
+            // * item -> <ul><li>item</li></ul> (basic list)
+            html = html.replace(/^\* (.*$)/gm, '<ul class="list-none p-0"><li class="relative pl-6 before:content-[\'•\'] before:absolute before:left-0 before:text-f1-red before:font-bold">$1</li></ul>')
+                       .replace(/<\/ul>\n?<ul class="list-none p-0">/gm, ''); // Merge consecutive lists
+                       
+            // Newlines -> <br>
+            html = html.replace(/\n/g, '<br>');
+
+            return html;
+        }
+        
+        /**
+         * Displays the error modal with a specific message.
+         */
+        function showErrorModal(message) {
+            errorMessage.textContent = message;
+            errorModal.classList.remove('hidden');
+        }
+
+    </script>
+</body>
+</html>
+
